@@ -1,7 +1,7 @@
 {
   "name": "dsh-jira-tasks",
-  "version": "1.4.0",
-  "description": "JIRA open tasks panel plus a sidebar task-statistics page for DeepSeek Harness (DSH) 0.1.7-0.2.x, web and Desktop: shows the current user's open/reopened issues below the composer, and a left-sidebar entry that opens per-project statistics (summary, a version-statistics list paged 10 versions at a time, and a clickable version task list with sortable columns and your own issues first) with project switching, per-workspace project key, persistent profile bundle.",
+  "version": "1.5.0",
+  "description": "JIRA open tasks panel plus a sidebar task-statistics page for DeepSeek Harness (DSH) 0.1.7-0.3.x, web and Desktop: shows the current user's open/reopened issues below the composer, and a left-sidebar entry that opens per-project statistics (summary, a version-statistics list paged 10 versions at a time, and a clickable version detail view with version-level statistic cards plus a sortable task list with your own issues first) with project switching, per-workspace project key, persistent profile bundle. The shared settings card also configures an optional Confluence base URL and token, each with its own connection test. Version-task rows offer a right-click usage report: pick workspace conversations, aggregate their token usage and reasoning, create a new analysis session, publish a Confluence personal-space page through a plugin tool, and link it from the JIRA issue.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -10,10 +10,10 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "dsh": ">=0.1.7-rc.2 <0.3.0-0"
+    "dsh": ">=0.1.7-rc.2 <0.4.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.1.7-rc.2 <0.3.0-0"
+    "@deepseek-ai/dsh": ">=0.1.7-rc.2 <0.4.0-0"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh": {

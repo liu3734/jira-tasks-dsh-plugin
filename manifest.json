@@ -1,17 +1,18 @@
 {
   "pluginId": "jira-1",
   "name": "JIRA 开启任务面板",
-  "purpose": "按工作区配置项目 Key，在新会话输入框下方展示指派给当前用户的“开启/重新开启”任务；左侧栏新增「JIRA 统计」入口：点开后在中央面板按本浏览器已配置 / 最近查看的项目 Key 切换，或手动输入编号，查看该项目的概览（任务总数 / 完成率）与版本统计列表（按发布日期倒序，每页最近 10 个版本、可翻页；含发布状态、发布日期、各状态任务数、完成率）；点版本名进入该版本的 JIRA 任务列表，可点表头按多字段排序，默认本人任务排在最前。JIRA 地址与令牌在 设置 → JIRA 配置（左侧导航，settings.section）中配置，插件面板（plugins.item）保留同一张卡片（环境变量 / .credentials.yaml 作为回退）；未配置的工作区显示未配置状态。适配 DSH 0.1.7 与 0.2.0（0.1.7-rc.2 / 0.2.0-rc.2 实测），桌面端 0.2.1-rc.5（sidebar.panellist / main 槽位与 /jira/api/* 路由已按运行实例核对），web profile 与桌面端通用。",
+  "purpose": "按工作区配置项目 Key，在新会话输入框下方展示指派给当前用户的“开启/重新开启”任务；左侧栏新增「JIRA 统计」入口：点开后在中央面板按本浏览器已配置 / 最近查看的项目 Key 切换，或手动输入编号，查看该项目的概览（任务总数 / 完成率）与版本统计列表（按发布日期倒序，每页最近 10 个版本、可翻页；含发布状态、发布日期、各状态任务数、完成率）；点版本名进入该版本详情：顶部概览替换为该版本自己的统计卡片（任务总数 / 已完成 / 进行中 / 待办 / 完成率），下方是该版本的 JIRA 任务列表，可点表头按多字段排序，默认本人任务排在最前。版本任务支持右键「统计耗用」（需要 DSH 0.2.x 的会话/工作区服务）：选择该工作区的对话（每页 10 条、可搜索），Host 汇总所选会话的 token 与思路后在工作区新建会话，由该会话按会话 ID 读取原文、生成报告并通过 publish_usage_report 工具写入 Confluence 个人空间、在对应 JIRA 任务上创建 remote link（关系 spend on，链接文本为 JIRA 号 · 耗用 x.xM · 会话数 · 模型）。JIRA 地址与令牌在 设置 → JIRA / Confluence（左侧导航，settings.section）中配置，插件面板（plugins.item）保留同一张卡片（环境变量 / .credentials.yaml 作为回退）；同一页还可选填 Confluence 地址与访问令牌，并有各自独立的「测试连接」。未配置的工作区显示未配置状态。适配 DSH 0.1.7 ～ 0.3.x（0.1.7-rc.2 / 0.2.0-rc.2 / 0.2.1-rc.5 / 0.3.0-rc.1 实测）：在 0.3.0-rc.1 上 conversation.input.dock / sidebar.panellist / main 三处槽位已确认登记着本插件的条目（jira-open-tasks / jira-stats），host 条目挂载、publish_usage_report 与 read_usage_sessions 工具注册可用；/jira/api/* 路由沿用 WebServer 默认的 auth: required（浏览器同源请求带 Cookie，桌面端由 Electron 的 dsh-app 协议转发并附带 dsh-desktop-session Cookie，未认证请求返回 401），因此 0.2.2-rc.2 起的路由准入变更无需在插件侧声明匿名。web profile 与桌面端通用。",
   "type": [
     "dsh-dynamic-cordis-plugin",
     "dsh-profile-bundle"
   ],
-  "dshVersion": "0.2.1-rc.5",
-  "dshVersionRange": ">=0.1.7-rc.2 <0.3.0-0",
+  "dshVersion": "0.3.0-rc.1",
+  "dshVersionRange": ">=0.1.7-rc.2 <0.4.0-0",
   "verifiedDshVersions": [
     "0.1.7-rc.2",
     "0.2.0-rc.2",
-    "0.2.1-rc.5"
+    "0.2.1-rc.5",
+    "0.3.0-rc.1"
   ],
   "targetSurfaces": [
     "web",
@@ -21,10 +22,13 @@
   "settingsNamespace": "jira-tasks",
   "envVars": {
     "JIRA_BASE_URL": "JIRA 地址（回退；条目 Config.baseUrl 优先，备选：JIRA_URL）",
-    "JIRA_API_TOKEN": "访问令牌 / PAT（回退；设置页写入的凭据引用 JIRA_TASKS_TOKEN 优先，备选：JIRA_TOKEN）"
+    "JIRA_API_TOKEN": "访问令牌 / PAT（回退；设置页写入的凭据引用 JIRA_TASKS_TOKEN 优先，备选：JIRA_TOKEN）",
+    "CONFLUENCE_BASE_URL": "Confluence 地址（回退；条目 Config.confluenceBaseUrl 优先，备选：CONFLUENCE_URL / WIKI_BASE / WIKI_URL）",
+    "CONFLUENCE_API_TOKEN": "Confluence 访问令牌 / PAT（回退；设置页写入的凭据引用 CONFLUENCE_TASKS_TOKEN 优先，备选：CONFLUENCE_TOKEN / WIKI_TOKEN）"
   },
   "credentialRefs": {
-    "JIRA_TASKS_TOKEN": "设置页保存的访问令牌（插件自有引用；优先于环境变量，可在卡片中清除）"
+    "JIRA_TASKS_TOKEN": "设置页保存的访问令牌（插件自有引用；优先于环境变量，可在卡片中清除）",
+    "CONFLUENCE_TASKS_TOKEN": "设置页保存的 Confluence 访问令牌（插件自有引用；优先于环境变量，可在卡片中清除）"
   },
   "credentialFile": "$DSH_HOME/.credentials.yaml",
   "storageKey": "dsh.jiraTasks.config.v1",
@@ -46,7 +50,9 @@
     "slots",
     "configForms",
     "remote",
-    "remote.credentials"
+    "remote.credentials",
+    "remote.session",
+    "sessions"
   ],
   "profileRequirement": "宿主 profile 的 dsh.profile.bundles 必须包含 \"dsh-jira-tasks\"，否则本包的 cordis.patch.yml 层不会生效（启动日志：patch: entry \"jira-tasks\" not found）。浏览器走 $DSH_HOME/profiles/web/package.json；桌面端走 $DSH_HOME/profiles/desktop/package.json —— 该 profile 名被 Electron 应用独占，只能用桌面端自带的 dsh 命令（应用内「管理 dsh 命令」）执行 dsh plugin --profile desktop，npm 安装的 dsh 会直接拒绝。",
   "desktop": {
@@ -65,7 +71,7 @@
     },
     "profileBundle": {
       "packageName": "dsh-jira-tasks",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "profileDir": "$DSH_HOME/profiles/web（桌面端：$DSH_HOME/profiles/desktop）",
       "entryId": "jira-tasks",
       "route": "POST /jira/api/search",
@@ -77,7 +83,12 @@
         "client": "lib/client.js"
       },
       "statsRoute": "POST /jira/api/stats",
-      "versionIssuesRoute": "POST /jira/api/version-issues"
+      "versionIssuesRoute": "POST /jira/api/version-issues",
+      "confluenceTestRoute": "POST /jira/api/confluence/test",
+      "workspaceListRoute": "POST /jira/api/workspace/list",
+      "workspaceSessionsRoute": "POST /jira/api/workspace/sessions",
+      "sessionUsageRoute": "POST /jira/api/sessions/usage",
+      "usageReportTool": "publish_usage_report"
     }
   },
   "files": {
@@ -89,6 +100,17 @@
     "search": "POST /jira/api/search",
     "test": "POST /jira/api/test",
     "stats": "POST /jira/api/stats",
-    "versionIssues": "POST /jira/api/version-issues"
-  }
+    "versionIssues": "POST /jira/api/version-issues",
+    "confluenceTest": "POST /jira/api/confluence/test",
+    "workspaceList": "POST /jira/api/workspace/list",
+    "workspaceSessions": "POST /jira/api/workspace/sessions",
+    "sessionUsage": "POST /jira/api/sessions/usage"
+  },
+  "optionalHostServices": [
+    "tools",
+    "workspaceRegistry",
+    "sessionController",
+    "sessionQuery"
+  ],
+  "usageReportRequires": "DSH 0.2.x 的 sessionController / workspaceRegistry / sessionQuery / tools 服务；缺少时「统计耗用」返回可读错误，不影响 JIRA 面板、统计页与设置页。"
 }
