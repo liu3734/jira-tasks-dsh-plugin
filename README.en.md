@@ -20,7 +20,7 @@ JIRA inside DeepSeek Harness: the **open / reopened** issues assigned to you sho
 
    **Restart DSH** afterwards.
 
-2. **Set the JIRA base URL and token**: Settings → **JIRA / Confluence** → fill in both → a **green** light means it works. For Confluence, fill in its URL and token in the same page.
+2. **Set the JIRA base URL and token**: Settings → **JIRA / Confluence** → fill in both → a **green** light means it works. For Confluence, fill in its URL and token in the same page; once configured, a **Confluence space** dropdown appears at the top of the JIRA statistics page so you can pick the publishing space for the workspace that owns the current project.
 
    <img width="1590" alt="Settings → JIRA / Confluence: address, token and connection light" src="https://github.com/user-attachments/assets/af5f11c6-aa9a-4c3b-84ca-cff6c0017b22" />
 
@@ -55,6 +55,7 @@ Click **JIRA 统计** in the left sidebar. It is a global page, independent of s
 <img width="1400" alt="Statistics page: overview cards and the version-statistics list" src="https://raw.githubusercontent.com/liu3734/jira-tasks-dsh-plugin/main/docs/images/stats-overview.webp" />
 
 - **One input box** at the top: its dropdown lists the project keys you already configured (labelled with their workspace), and you can type a project key and press Enter instead
+- Once Confluence is configured, a **Confluence space** dropdown appears next to Refresh: pick the publishing space for the workspace that owns the current project key; leave it unset to keep publishing to the current user's Confluence personal space. The choice is stored per workspace in this browser (same config as the project key / JQL); when the same project key is configured in several workspaces, a workspace selector appears beside it
 - **Overview cards**: total issues, done, in progress, todo, completion rate
 - **Version statistics**: newest release date first, **10 versions per page** with Previous / Next; each row shows release state, release date, issue count, todo / in progress / done and completion
 - **⟳ Refresh** updates in the background — no interruption, no full-page flash
@@ -79,14 +80,15 @@ Click any version name: the top overview **switches to that version's scope** (r
 
 - **Pick a workspace**: defaults to the workspace configured with the current project key; switchable
 - **Pick conversations**: lists the workspace's top-level sessions, 10 per page, searchable by title / session ID; up to 12 per run
+- **Confluence (optional)**: the Confluence tree picker below the workspace selector fuzzy-searches page titles in that workspace's Confluence space and shows the matches as a **tree** — the ancestor nodes of each match are kept (expand / collapse), and clicking any node makes it the parent page of the new report page. Leave it unselected to place the report at the space root
 - **Statistics and publish**: the Host reads each selected session's `assistant/message.usage` and reasoning blocks, producing token totals and approach excerpts
-- Then it **creates a new session in that workspace**: the initial prompt only carries the JIRA/workspace context and session IDs; the session first calls `read_usage_sessions` to read the source conversations by ID, then writes a Chinese Markdown report focused on what they discussed and solved (token usage is only a small appendix; no tool-call details), and finally calls the plugin tool `publish_usage_report`, which:
-  - creates a page in the user's Confluence **personal space**; its title matches the JIRA link text: `JIRA key · spend x.xM · N sessions · model info` (no date; title collisions get a numeric suffix such as `(2)`)
+- Then it **creates a new session in that workspace** (using the **PTC preset** by default): the initial prompt only carries the JIRA/workspace context and session IDs; the session first calls `read_usage_sessions` to read the source conversations by ID, then writes a Chinese Markdown report focused on what they discussed and solved (token usage is only a small appendix; no tool-call details), and finally calls the plugin tool `publish_usage_report`, which:
+  - creates a page in the Confluence **space** chosen for that workspace at the top of the statistics page (or in the user's **personal space** when none is set) — and, if a page was picked in the dialog, as a child of that page; its title matches the JIRA link text: `JIRA key · spend x.xM · N sessions · model info` (no date; title collisions get a numeric suffix such as `(2)`)
   - the body does not repeat the page title: the Host strips a leading Markdown H1 before publishing, so the page starts at "概览"
   - adds a JIRA remote link from the issue to that page, with relationship **spend on**, the Confluence icon, and hyperlink text `JIRA key · spend x.xM · N sessions · model info` (M tokens, i.e. millions, one decimal); reruns update the existing spend-on link instead of adding another
 - The new session appears in the left sidebar; open it to watch the analysis. It replies with the Confluence page URL when done.
 
-Prerequisites: JIRA and Confluence base URLs/tokens are configured under Settings → JIRA / Confluence; the Confluence account has a personal space and the token may create pages; the JIRA token may create links. The report is generated by the new session — review it in the conversation before relying on it.
+Prerequisites: JIRA and Confluence base URLs/tokens are configured under Settings → JIRA / Confluence; the Confluence token may create pages in the chosen space (without a chosen space, the account needs a personal space); the JIRA token may create links. The report is generated by the new session — review it in the conversation before relying on it.
 
 > This feature needs the DSH session/workspace/query/tool services available since 0.2.x (0.3.x keeps the same services) (`sessionController` / `workspaceRegistry` / `sessionQuery` / `tools`). When they are absent, Usage statistics reports that it is unavailable; the JIRA panel, statistics page, and settings page are unaffected.
 
@@ -142,6 +144,17 @@ project = "{projectKey}" AND status in ("开启", "重新开启") AND assignee =
 ```
 
 > Teams using English statuses (Open / Reopened) just set a custom JQL in ⚙.
+
+### Confluence space (saved per workspace)
+
+Once the Confluence base URL and token are configured, the JIRA statistics page shows a **Confluence space** dropdown in the top bar (between Refresh and the update time):
+
+- The options are the spaces visible to the current Confluence token (`/rest/api/space`, sorted by name); "不设置（发布到个人空间）" keeps the original personal-space behaviour
+- With a space selected, a **Confluence** page tree appears below the workspace selector in the Usage statistics dialog: fuzzy-search page titles in that space; the results keep their **ancestor nodes**, can be expanded / collapsed, and a clicked node becomes the parent page. Leaving it unselected puts the report at the space root
+- The choice is stored in that **workspace's** local config, alongside its project key / JQL; Usage statistics publishes the new report into that space, keeping the same JIRA link
+- If the same project key is configured in several workspaces, a workspace dropdown appears so each can have its own space; the picked workspace is remembered per project key and is also the default for Usage statistics
+- A manually typed project key that is not bound to a workspace shows "未绑定工作区"; set the project key for that workspace in the session panel's ⚙ first
+- Saving the project key / JQL later in the ⚙ editor keeps the selected space
 
 ### Using environment variables (optional)
 
