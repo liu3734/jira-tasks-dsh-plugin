@@ -90,7 +90,7 @@
 
 前提：设置 → JIRA / Confluence 里的 JIRA 与 Confluence 地址/令牌都已配置；Confluence 令牌对所选空间有创建页面权限（没选空间时，账号需要有个人空间）；JIRA 令牌有创建链接权限。页面内容由新会话生成，建议发布前在会话里看一眼。
 
-> 该功能依赖 DSH 0.2.x 起（0.3.x 沿用）的会话/工作区/查询与工具服务（`sessionController` / `workspaceRegistry` / `sessionQuery` / `tools`）。缺少这些服务时「统计耗用」会提示不可用，JIRA 面板、统计页和设置页不受影响。
+> 该功能依赖 DSH 0.2.x 起（0.3.x / 0.4.x 沿用）的会话/工作区/查询与工具服务（`sessionController` / `workspaceRegistry` / `sessionQuery` / `tools`）。缺少这些服务时「统计耗用」会提示不可用，JIRA 面板、统计页和设置页不受影响。0.4 起工作区的目录改由默认环境提供（`Workspace.path` 已移除），插件会自动改用 `environments.mainDirectory(defaultEnvironmentId)`，旧版仍回退到 `workspace.path`。
 
 ---
 
@@ -220,7 +220,7 @@ dsh plugin --profile desktop remove dsh-jira-tasks
 
 - 确认已**重启 DSH**（桌面端要完全退出再打开）
 - 确认 profile 配置里 `dsh.profile.bundles` 包含 `"dsh-jira-tasks"`（浏览器：`~/.dsh/profiles/web/package.json`；桌面端：`~/.dsh/profiles/desktop/package.json`）。这是最常见的漏装原因，手动追加这一项即可
-- DSH 版本需在 `0.1.7` ~ `0.3.x` 范围内（`engines.dsh: >=0.1.7-rc.2 <0.4.0-0`），超出会被跳过
+- DSH 版本需在 `0.1.7` ~ `0.4.x` 范围内（`engines.dsh: >=0.1.7-rc.2 <0.5.0-0`），超出会被跳过
 - 桌面端显示「未配置」但记得配过：桌面端与浏览器的项目配置各存一份，需要各配一次
 </details>
 
@@ -272,7 +272,8 @@ dsh plugin --profile desktop remove dsh-jira-tasks
 
 | 维度 | 覆盖 |
 |---|---|
-| DSH 版本 | `0.1.7` ~ `0.3.x`（`engines.dsh: >=0.1.7-rc.2 <0.4.0-0`；0.3.0-rc.1 实测） |
+| DSH 版本 | `0.1.7` ~ `0.4.x`（`engines.dsh: >=0.1.7-rc.2 <0.5.0-0`；0.3.0-rc.1 与 0.4.0-rc.1 实测） |
+| DSH 0.4 适配 | 工作区目录读默认环境（旧版回退 `Workspace.path`）；Cordis 关联服务键同时兼容 `remote:<namespace>`（0.4+）与 `remote.<namespace>`（0.3.x） |
 | 运行形态 | 浏览器（`dsh web`）、桌面端 DeepSeek Harness.app（Electron） |
 | 主题 | 浅色 / 深色自适应 |
 | JIRA | Server / Data Center REST API v2，PAT（Bearer）或 Basic 认证 |
